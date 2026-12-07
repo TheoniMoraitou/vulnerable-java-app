@@ -13,6 +13,7 @@ import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.sql.*;
@@ -140,9 +141,19 @@ public class VulnerableController {
     @GetMapping("/files")
     public Map<String, Object> getFile(@RequestParam String filename) {
         Map<String, Object> response = new HashMap<>();
+
         try {
-            // Vulnerable: No sanitization of file path
-            String filePath = System.getProperty("user.dir") + "/uploads/" + filename;
+            String basedir = System.getProperty("user.dir") + "/uploads/"; //separated solid base
+            File baseDir = new File(basedir);
+            String basePath = baseDir.getCanonicalPath();  //there's also normalize() (-->for . / .. ) solution on sQ, canonical more valid?
+
+            File file = new File(baseDir, filename);
+            String filePath = file.getCanonicalPath();
+            if(!filePath.startsWith(basePath + File.separator)){
+                response.put("error", "restricted action");
+                return response;
+            }
+
             String content = new String(Files.readAllBytes(Paths.get(filePath)));
             response.put("content", content);
         } catch (IOException e) {
