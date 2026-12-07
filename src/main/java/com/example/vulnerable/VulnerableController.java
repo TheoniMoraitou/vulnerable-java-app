@@ -109,8 +109,16 @@ public class VulnerableController {
     @GetMapping("/exec")
     public Map<String, Object> executeCommand(@RequestParam String cmd) {
         Map<String, Object> response = new HashMap<>();
+        List<String> allowedCmds = new ArrayList<String>();
+        allowedCmds.add("/usr/bin/ls"); //sonarqube recommended cat as well, but unsafe 
+
+        if (!allowedCmds.contains(cmd)){
+            response.put("success", false);
+            response.put("error", "restricted");
+            return response;
+        }
+
         try {
-            // Vulnerable: User input directly in shell command
             Process process = Runtime.getRuntime().exec(cmd);
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             StringBuilder output = new StringBuilder();
