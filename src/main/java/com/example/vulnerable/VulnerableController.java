@@ -162,6 +162,7 @@ public class VulnerableController {
         return response;
     }
 
+    private static final long MAX_SZ = 3 * 1024 * 1024; //assuming max file size = 3mb
     // VULNERABILITY: Unrestricted File Upload (CWE-434)
     @PostMapping("/upload")
     public Map<String, Object> uploadFile(@RequestParam("file") String fileContent,
@@ -169,7 +170,28 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: No file type validation, no size limits
-            String uploadPath = System.getProperty("user.dir") + "/uploads/" + filename;
+            String basedir = System.getProperty("user.dir") + "/uploads/";
+            File baseDir = new File(basedir);
+            String basePath = baseDir.getCanonicalPath();
+
+            File file = new File(baseDir, filename);
+            String uploadPath = file.getCanonicalPath();
+            if(!uploadPath.startsWith(basePath + File.separator)){
+                response.put("error", "restricted action");
+                return response;
+            }
+
+            //the comment mentioned the extra checks so why not, also not a complete content verification, would still not be txt?
+            if(!uploadPath.endsWith(".txt")){ //file type validation, supposing we only do .txt
+                response.put("error", "file is not txt");
+                return response;
+            }
+
+            if(fileContent.length() > MAX_SZ){ //file size validation, suppose 3mb
+                response.put("error", "file too big");
+                return response;
+            }
+
             Files.write(Paths.get(uploadPath), fileContent.getBytes());
 
             response.put("success", true);
