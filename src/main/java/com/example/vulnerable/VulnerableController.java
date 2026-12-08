@@ -19,6 +19,8 @@ import java.security.MessageDigest;
 import java.sql.*;
 import java.util.*;
 
+import org.apache.commons.text.StringEscapeUtils; //added gia issue 4
+
 /**
  * Intentionally Vulnerable REST Controller
  * DO NOT USE IN PRODUCTION - FOR SECURITY TESTING ONLY
@@ -206,8 +208,8 @@ public class VulnerableController {
     // VULNERABILITY: Cross-Site Scripting (XSS) (CWE-79)
     @GetMapping("/search")
     public String search(@RequestParam String query) {
-        // Vulnerable: Reflects user input without sanitization
-        return "<h1>Search Results for: " + query + "</h1>";
+        String safeQ = StringEscapeUtils.escapeHtml4(query); //to ensure usr input is displayed as text while the actual return remains a markup(?)
+        return "<h1>Search Results for: " + safeQ + "</h1>";
     }
 
     // VULNERABILITY: Server-Side Request Forgery (SSRF) (CWE-918)
