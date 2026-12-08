@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.*;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
 
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+import java.security.SecureRandom; //added for issue 7
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.parsers.DocumentBuilder;
@@ -138,7 +142,7 @@ public class VulnerableController {
             response.put("output", output.toString());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            
+
             response.put("error", "process got interrupted");
         } catch (Exception e) {
             response.put("error", e.getMessage());
@@ -415,15 +419,25 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             String password = request.get("password");
-            // Vulnerable: Using weak hash algorithm (MD5)
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] hash = md.digest(password.getBytes());
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                hexString.append(String.format("%02x", b));
+            if((password == null) || (password.length() == 0)){
+                response.put("error", "enter password");
+                return response;
             }
 
-            response.put("hash", hexString.toString());
+            byte[] salt = new byte[16];
+            SecureRandom rnd = new SecureRandom();
+            rnd.nextBytes(salt);
+
+            PBEKeySpec spec = new PBEKeySpec( password.toCharArray(), salt, 600000, 256);
+            SecretKeyFactory fct = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            byte[] hash = fct.generateSecret(spec).getEncoded();
+            spec.clearPassword();
+
+            String saltStr = Base64.getEncoder().encodeToString(salt);
+            String hashStr = Base64.getEncoder().encodeToString(hash);
+
+            response.put("hash", hashStr);
+            response.put("salt", saltStr);
             response.put("algorithm", "MD5");
         } catch (Exception e) {
             response.put("error", e.getMessage());
