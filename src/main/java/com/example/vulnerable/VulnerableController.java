@@ -1,6 +1,9 @@
 package com.example.vulnerable;
 
+import com.fasterxml.jackson.databind.JsonNode; //added gia issue 5 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.http.MediaType; //added gia issue 5
 import org.springframework.web.bind.annotation.*;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
@@ -259,11 +262,12 @@ public class VulnerableController {
     public Map<String, Object> deserialize(@RequestBody byte[] data) {
         Map<String, Object> response = new HashMap<>();
         try {
-            // Vulnerable: Deserializing untrusted data
-            ByteArrayInputStream bis = new ByteArrayInputStream(data);
-            ObjectInputStream ois = new ObjectInputStream(bis);
-            Object obj = ois.readObject();
-            ois.close();
+            if((data == null) || (data.length == 0)){
+                response.put("error", "empty data");
+                return response;
+            }
+
+            JsonNode obj = new ObjectMapper().readTree(data);
 
             response.put("result", obj.toString());
         } catch (Exception e) {
