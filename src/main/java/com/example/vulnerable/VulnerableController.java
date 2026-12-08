@@ -136,6 +136,10 @@ public class VulnerableController {
 
             response.put("success", true);
             response.put("output", output.toString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            
+            response.put("error", "process got interrupted");
         } catch (Exception e) {
             response.put("error", e.getMessage());
         }
