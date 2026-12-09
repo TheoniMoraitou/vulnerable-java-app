@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.MediaType; //added gia issue 5
 import org.springframework.web.bind.annotation.*;
 import org.w3c.dom.Document;
+import org.xml.sax.SAXException; //gia issue 12
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.error.YAMLException; //gia issue 12
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -16,6 +18,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException; //gia issue 12
+import java.security.GeneralSecurityException; //gia issue 12
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -149,7 +153,7 @@ public class VulnerableController {
             Thread.currentThread().interrupt();
 
             response.put("error", "process got interrupted");
-        } catch (Exception e) {
+        } catch (IOException e) { //exception e
             response.put("error", e.getMessage());
         }
         return response;
@@ -248,8 +252,8 @@ public class VulnerableController {
 
             response.put("data", content.toString());
             response.put("status", connection.getResponseCode());
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+        } catch (IOException e) { //exception e
+            response.put("error", "proxy request error");
         }
         return response;
     }
@@ -283,7 +287,7 @@ public class VulnerableController {
             JsonNode obj = new ObjectMapper().readTree(data);
 
             response.put("result", obj.toString());
-        } catch (Exception e) {
+        } catch (IOException e) {
             response.put("error", e.getMessage());
         }
         return response;
@@ -328,8 +332,12 @@ public class VulnerableController {
 
             response.put("result", "XML parsed successfully");
             response.put("root", document.getDocumentElement().getNodeName());
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+        } catch (ParserConfigurationException e){
+            response.put("error", "xml parsing error");
+        } catch (SAXException e) {
+            response.put("error", "invalid xml input");
+        } catch (IOException e){
+            response.put("error", "failed to read");
         }
         return response;
     }
@@ -345,8 +353,8 @@ public class VulnerableController {
             Object parsed = yaml.load(yamlContent);
 
             response.put("result", parsed);
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+        } catch (YAMLException e){
+            response.put("error", "invalid yaml inout");
         }
         return response;
     }
@@ -450,8 +458,10 @@ public class VulnerableController {
             response.put("hash", hashStr);
             response.put("salt", saltStr);
             response.put("algorithm", "PBKDF2WithHmacSHA256");
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+        // } catch (Exception e) {
+        //     response.put("error", e.getMessage());
+        } catch (GeneralSecurityException e){
+            response.put("error", "hashing failed");
         }
         return response;
     }
