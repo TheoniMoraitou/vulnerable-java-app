@@ -438,7 +438,7 @@ public class VulnerableController {
 
             response.put("hash", hashStr);
             response.put("salt", saltStr);
-            response.put("algorithm", "MD5");
+            response.put("algorithm", "PBKDF2WithHmacSHA256");
         } catch (Exception e) {
             response.put("error", e.getMessage());
         }
