@@ -395,8 +395,14 @@ public class VulnerableController {
     // VULNERABILITY: Open Redirect (CWE-601)
     @GetMapping("/redirect")
     public void redirect(@RequestParam String url, HttpServletResponse response) throws IOException {
-        // Vulnerable: No validation of redirect URL
-        response.sendRedirect(url);
+        List<String> allowedUrls = new ArrayList<>();
+        allowedUrls.add("https://example.com");
+
+        if((url != null) && (allowedUrls.contains(url))){
+            response.sendRedirect(url);
+        } else { //unnecessary
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "untrusted url");
+        }
     }
 
     // VULNERABILITY: Information Disclosure through Error Messages (CWE-209)
