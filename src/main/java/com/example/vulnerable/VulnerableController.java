@@ -28,6 +28,9 @@ import java.util.*;
 
 import org.apache.commons.text.StringEscapeUtils; //added gia issue 4
 
+import org.slf4j.Logger; //added gia issue 11
+import org.slf4j.LoggerFactory; //added gia issue 11
+
 /**
  * Intentionally Vulnerable REST Controller
  * DO NOT USE IN PRODUCTION - FOR SECURITY TESTING ONLY
@@ -38,6 +41,8 @@ public class VulnerableController {
 
     // In-memory user store (simulating database)
     private static final List<Map<String, Object>> users = new ArrayList<>();
+    
+    private static final Logger logger = LoggerFactory.getLogger(VulnerableController.class);
 
     static {
         Map<String, Object> admin = new HashMap<>();
@@ -95,8 +100,8 @@ public class VulnerableController {
         String password = credentials.get("password");
 
         // Vulnerable: Direct string concatenation simulating SQL injection
-        String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        System.out.println("Query: " + query);  // This would be vulnerable in real SQL
+        String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'"; //to krataw incase i have time to fix sql injection issue
+        logger.info("login attempt for username: {}", username);
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
