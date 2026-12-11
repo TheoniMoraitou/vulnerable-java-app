@@ -415,8 +415,8 @@ public class VulnerableController {
     public Map<String, Object> errorTest() {
         Map<String, Object> response = new HashMap<>();
         try {
-            throw new Exception("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
-        } catch (Exception e) {
+            throw new SQLException("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
+        } catch (SQLException e) {
             // Vulnerable: Exposes sensitive information in error message
             response.put("error", e.getMessage());
             response.put("stackTrace", Arrays.toString(e.getStackTrace()));
