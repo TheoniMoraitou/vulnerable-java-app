@@ -35,9 +35,9 @@ public class VulnerableApplication {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("*")  // Allows any origin
-                        .allowedMethods("*")  // Allows all HTTP methods
-                        .allowedHeaders("*")  // Allows all headers
+                        .allowedOrigins("http://localhost:3000")  // Allows only specified localhost origin. 3k commonly used for server reading
+                        .allowedMethods("GET", "POST", "DELETE")  // allows get post and delete
+                        .allowedHeaders("Content-Type")  // Allows ONLY content-type aka format
                         .allowCredentials(true);  // Dangerous with wildcard origin
             }
         };
